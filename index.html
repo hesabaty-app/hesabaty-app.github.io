@@ -245,6 +245,12 @@ $('auth').onsubmit=async ev=>{
 auth.onAuthStateChanged(async u=>{
   $('auth').hidden=!!u;
   if(!u)return;
+  if(!u.emailVerified){
+    let msg='بعتنالك رابط تأكيد على إيميلك (بص في Spam). اضغط عليه وبعدين اعمل دخول.';
+    try{await u.sendEmailVerification()}catch(x){msg='إيميلك لسه متأكدش. افتح رابط التأكيد أو حاول كمان شوية.'}
+    await auth.signOut();
+    return amsg(msg);
+  }
   const me=db.collection('users').doc(u.uid);
   try{
     await db.runTransaction(async t=>{
